@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Job/Internship Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    input, select, button {
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background-color: #4CAF50;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    #jobList {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+    }
+
+    .job-item {
+      background: #eee;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 5px;
+      position: relative;
+    }
+
+    .delete-btn {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      background: red;
+      color: white;
+      border: none;
+      padding: 5px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Job/Internship Tracker</h1>
+    <form id="jobForm">
+      <input type="text" id="company" placeholder="Company Name" required />
+      <input type="text" id="role" placeholder="Job Role" required />
+      <select id="status">
+        <option value="Applied">Applied</option>
+        <option value="Interview">Interview</option>
+        <option value="Offer">Offer</option>
+        <option value="Rejected">Rejected</option>
+      </select>
+      <button type="submit">Add</button>
+    </form>
+    <ul id="jobList"></ul>
+  </div>
+
+  <script>
+    const jobForm = document.getElementById('jobForm');
+    const jobList = document.getElementById('jobList');
+
+    let jobs = JSON.parse(localStorage.getItem('jobs')) || [];
+
+    function renderJobs() {
+      jobList.innerHTML = '';
+      jobs.forEach((job, index) => {
+        const li = document.createElement('li');
+        li.className = 'job-item';
+        li.innerHTML = `
+          <strong>${job.company}</strong> - ${job.role} 
+          <em>[${job.status}]</em>
+          <button class="delete-btn" onclick="deleteJob(${index})">Delete</button>
+        `;
+        jobList.appendChild(li);
+      });
+    }
+
+    function deleteJob(index) {
+      jobs.splice(index, 1);
+      localStorage.setItem('jobs', JSON.stringify(jobs));
+      renderJobs();
+    }
+
+    jobForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const company = document.getElementById('company').value;
+      const role = document.getElementById('role').value;
+      const status = document.getElementById('status').value;
+
+      jobs.push({ company, role, status });
+      localStorage.setItem('jobs', JSON.stringify(jobs));
+      renderJobs();
+
+      jobForm.reset();
+    });
+
+    renderJobs();
+  </script>
+</body>
+</html>
